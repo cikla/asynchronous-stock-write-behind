@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flash Sale Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #121212; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        .container { text-align: center; }
+        h1 { font-size: 3rem; margin-bottom: 20px; }
+        .stock-display { font-size: 8rem; font-weight: bold; color: #4CAF50; transition: color 0.3s; }
+        .stock-display.low { color: #FFC107; }
+        .stock-display.out { color: #F44336; }
+        .product-name { font-size: 1.5rem; color: #aaa; margin-bottom: 40px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Flash Sale Status</h1>
+        <div class="product-name">Product: iPhone 15</div>
+        <div id="stock" class="stock-display">100</div>
+    </div>
+
+    <script>
+        const stockElement = document.getElementById('stock');
+        
+        function updateStock() {
+            fetch('/api/sale/stock/1')
+                .then(response => response.json())
+                .then(data => {
+                    stockElement.innerText = data;
+                    if (data <= 0) {
+                        stockElement.classList.add('out');
+                        stockElement.classList.remove('low');
+                    } else if (data < 20) {
+                        stockElement.classList.add('low');
+                        stockElement.classList.remove('out');
+                    } else {
+                        stockElement.classList.remove('low', 'out');
+                    }
+                })
+                .catch(err => console.error('Error fetching stock:', err));
+        }
+
+        setInterval(updateStock, 100); // Poll every 100ms
+    </script>
+</body>
+</html>
